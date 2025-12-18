@@ -1,0 +1,5 @@
+{
+  "name": "요양보호사 csv를 업로드 하면 9:16으로 ppt로",
+  "description": "A tool to convert exam CSV data into formatted 1080x1920 PowerPoint slides.",
+  "requestFramePermissions": []
+}
