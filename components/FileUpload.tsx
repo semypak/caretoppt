@@ -22,12 +22,13 @@ const FileUpload: React.FC<FileUploadProps> = ({ onDataLoaded }) => {
         const processedData: ExamQuestion[] = [];
         
         // Map CSV columns to our interface
-        // Expected columns: 문제번호, 문제, 보기1, 보기2, 보기3, 보기4, 보기5, 정답, 정답번호
+        // Expected columns: 문제번호, 문제, 이미지, 보기1, 보기2, 보기3, 보기4, 보기5, 정답, 정답번호
         rawData.forEach((row) => {
           if (row['문제'] && row['보기1']) {
              processedData.push({
                id: parseInt(row['문제번호'] || '0', 10),
                question: row['문제'] || '',
+               imageUrl: row['이미지'] || '',
                option1: row['보기1'] || '',
                option2: row['보기2'] || '',
                option3: row['보기3'] || '',

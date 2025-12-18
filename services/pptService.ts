@@ -1,4 +1,3 @@
-
 import pptxgen from 'pptxgenjs';
 import { ExamQuestion } from '../types';
 
@@ -23,7 +22,7 @@ const convertGsUrlToHttps = (gsUrl: string): string => {
 };
 
 // 이미지 URL인지 확인
-const isImageUrl = (text: string): boolean => {
+const isImageUrl = (text: string | undefined): boolean => {
   if (!text || typeof text !== 'string') return false;
   const trimmed = text.trim();
   if (trimmed.startsWith('gs://')) {
@@ -120,14 +119,13 @@ export const generatePPT = async (data: ExamQuestion[], showAnswer: boolean = tr
       questionRuns.push({ text: qText, options: { bold: true, fontSize: BODY_FONT_SIZE, breakLine: true } });
     }
 
-    // 질문 텍스트 예상 높이 (줄당 약 0.95인치로 넉넉하게 잡음)
     const estimatedQHeight = Math.max(1.6, questionRuns.length * 0.95);
     let currentY = TOP_MARGIN_INCH + 0.2;
 
-    const option1IsImage = isImageUrl(item.option1);
+    const hasImage = isImageUrl(item.imageUrl);
 
-    if (option1IsImage) {
-      const imageUrl = getImageUrl(item.option1);
+    if (hasImage && item.imageUrl) {
+      const imageUrl = getImageUrl(item.imageUrl);
       
       // 1. 질문 추가
       slide.addText(questionRuns, {
@@ -135,7 +133,6 @@ export const generatePPT = async (data: ExamQuestion[], showAnswer: boolean = tr
         fontFace: MAIN_FONT, color: 'FFFFFF', valign: 'top', align: 'left',
       });
 
-      // 질문 높이 + 한 줄 정도의 여백(0.6인치) 추가
       currentY += estimatedQHeight + 0.6; 
 
       try {
@@ -159,27 +156,28 @@ export const generatePPT = async (data: ExamQuestion[], showAnswer: boolean = tr
           h: finalImgHeight,
         });
 
-        // 이미지 높이 + 여백(0.5인치) 추가
         currentY += finalImgHeight + 0.5; 
 
-        // 3. 남은 보기 추가 (2~5번)
-        const remainingOptions = [
+        // 3. 보기 추가 (1~5번 모두 텍스트로)
+        const optionsRuns = [
+          { text: `1. ${item.option1}`, options: { bold: false, fontSize: BODY_FONT_SIZE, breakLine: true } },
           { text: `2. ${item.option2}`, options: { bold: false, fontSize: BODY_FONT_SIZE, breakLine: true } },
           { text: `3. ${item.option3}`, options: { bold: false, fontSize: BODY_FONT_SIZE, breakLine: true } },
           { text: `4. ${item.option4}`, options: { bold: false, fontSize: BODY_FONT_SIZE, breakLine: true } },
           { text: `5. ${item.option5}`, options: { bold: false, fontSize: BODY_FONT_SIZE, breakLine: true } },
         ];
 
-        slide.addText(remainingOptions, {
+        slide.addText(optionsRuns, {
           x: CONTENT_X_INCH, y: currentY, w: CONTENT_WIDTH_INCH, h: BOTTOM_START_INCH - currentY - 0.2,
           fontFace: MAIN_FONT, color: 'FFFFFF', valign: 'top', align: 'left',
         });
 
       } catch (error) {
+        // 이미지 로드 실패 시 텍스트만 렌더링
         const fallbackRuns = [
           ...questionRuns,
           { text: " ", options: { fontSize: 20, breakLine: true } },
-          { text: `1. [이미지 로드 실패]`, options: { bold: false, fontSize: 30, color: 'FF6666', breakLine: true } },
+          { text: `1. ${item.option1}`, options: { bold: false, fontSize: BODY_FONT_SIZE, breakLine: true } },
           { text: `2. ${item.option2}`, options: { bold: false, fontSize: BODY_FONT_SIZE, breakLine: true } },
           { text: `3. ${item.option3}`, options: { bold: false, fontSize: BODY_FONT_SIZE, breakLine: true } },
           { text: `4. ${item.option4}`, options: { bold: false, fontSize: BODY_FONT_SIZE, breakLine: true } },
@@ -191,6 +189,7 @@ export const generatePPT = async (data: ExamQuestion[], showAnswer: boolean = tr
         });
       }
     } else {
+      // 이미지가 없는 경우 일반 텍스트 모드
       const textRuns = [
         ...questionRuns,
         { text: " ", options: { fontSize: 20, breakLine: true } },

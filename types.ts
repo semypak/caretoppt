@@ -1,6 +1,7 @@
 export interface ExamQuestion {
   id: number;
   question: string;
+  imageUrl?: string;
   option1: string;
   option2: string;
   option3: string;

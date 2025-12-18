@@ -1,4 +1,3 @@
-
 import React from 'react';
 import { ExamQuestion } from '../types';
 
@@ -14,7 +13,7 @@ const PreviewSlide: React.FC<PreviewSlideProps> = ({ data, showAnswer }) => {
   const marginY = 270 * scale;
   const bodyFontSize = 50 * scale;
   
-  const isImageUrl = (text: string) => {
+  const isImageUrl = (text: string | undefined) => {
     if (!text || typeof text !== 'string') return false;
     const trimmed = text.trim();
     return trimmed.startsWith('gs://') || trimmed.startsWith('https://');
@@ -59,10 +58,8 @@ const PreviewSlide: React.FC<PreviewSlideProps> = ({ data, showAnswer }) => {
     return text;
   };
 
-  const option1IsImage = isImageUrl(data.option1);
-  const options = option1IsImage 
-    ? [data.option2, data.option3, data.option4, data.option5]
-    : [data.option1, data.option2, data.option3, data.option4, data.option5];
+  const hasImage = isImageUrl(data.imageUrl);
+  const options = [data.option1, data.option2, data.option3, data.option4, data.option5];
 
   return (
     <div 
@@ -90,7 +87,7 @@ const PreviewSlide: React.FC<PreviewSlideProps> = ({ data, showAnswer }) => {
           paddingRight: '15px',
         }} 
       >
-        {/* 1. 질문 - mb-6으로 간격 확보 */}
+        {/* 1. 질문 */}
         <div 
           className="font-bold mb-6 whitespace-pre-wrap leading-tight"
           style={{ fontSize: `${bodyFontSize}px` }}
@@ -98,11 +95,11 @@ const PreviewSlide: React.FC<PreviewSlideProps> = ({ data, showAnswer }) => {
           {renderQuestion(data.question)}
         </div>
 
-        {/* 2. 이미지 */}
-        {option1IsImage && (
+        {/* 2. 이미지 (imageUrl 필드 사용) */}
+        {hasImage && data.imageUrl && (
           <div className="mb-6 w-full">
             <img 
-              src={getImageUrl(data.option1)} 
+              src={getImageUrl(data.imageUrl)} 
               alt="Problem Visual" 
               className="w-full h-auto rounded border border-white/10"
               style={{ objectFit: 'contain' }}
@@ -115,7 +112,7 @@ const PreviewSlide: React.FC<PreviewSlideProps> = ({ data, showAnswer }) => {
           {options.map((opt, idx) => (
             <div key={idx} className="flex items-start gap-2 leading-tight">
               <span className="font-normal min-w-[20px]" style={{ fontSize: `${bodyFontSize}px` }}>
-                {option1IsImage ? idx + 2 : idx + 1}.
+                {idx + 1}.
               </span>
               <span className="font-normal" style={{ fontSize: `${bodyFontSize}px` }}>
                 {opt}
